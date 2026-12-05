@@ -7,11 +7,15 @@ Sito e-commerce per la vendita di utensileria industriale usata e ricondizionata
 
 | Pagina | Descrizione |
 |---|---|
-| `index.html` | Home: hero, categorie, prodotti in evidenza, contatti + form |
+| `index.html` | Home: hero, categorie, prodotti in evidenza, contatti (telefono e WhatsApp) |
 | `prodotti.html` | Catalogo con filtri, ricerca e ordinamento |
 | `prodotto.html?id=pXX` | Scheda prodotto con articoli correlati |
-| `carrello.html` | Carrello + invio ordine |
 | `admin.html` | Area riservata: ordini, preventivi, messaggi, gestione prezzi |
+
+> **Nessun carrello.** Ogni articolo si può solo consultare: per informazioni
+> (disponibilità, misure, prezzo, spedizione) si contatta il negozio per telefono
+> o WhatsApp, direttamente dalla card/scheda del prodotto.
+> `carrello.html` reindirizza a `prodotti.html` per i vecchi link.
 
 ## Come avviare in locale
 
@@ -32,12 +36,12 @@ Apri `http://localhost:8080`.
 2. **Password admin** — copia `.env.example` in `.env` e imposta `ADMIN_PASSWORD`.
    L'area admin è su `/admin.html` (password di default: `admin123`).
 
-3. **Email degli ordini** — scegli uno dei 3 metodi in `.env`:
+3. **Email di notifica** — scegli uno dei 3 metodi in `.env`:
    - **Resend** (consigliato, gratuito): `RESEND_API_KEY`
    - **Webhook** (Make/Zapier/n8n): `WEBHOOK_URL`
    - **SMTP**: richiede `npm install` (nodemailer)
 
-   Se nessun metodo è configurato, ordini/preventivi/messaggi vengono comunque
+   Se nessun metodo è configurato, richieste/messaggi vengono comunque
    salvati in `data/*.json` e visibili nell'admin.
 
 ## Pubblicare online
@@ -49,11 +53,11 @@ Apri `http://localhost:8080`.
 3. Imposta le variabili d'ambiente (`ADMIN_PASSWORD`, `RESEND_API_KEY`…).
 
 > ⚠️ Sul piano gratuito di Render il filesystem è temporaneo: i file in `data/`
-> possono azzerarsi a ogni riavvio. Per non perdere gli ordini, configura **Resend**
-> (o un webhook): ogni ordine/preventivo viene così inviato via email in tempo reale.
+> possono azzerarsi a ogni riavvio. Per non perdere le richieste, configura **Resend**
+> (o un webhook): ogni richiesta viene così inoltrata via email in tempo reale.
 
 ### Opzione B — Solo frontend statico (senza backend)
-Il sito funziona anche da solo (carrello e ordini in localStorage).
+Il sito funziona anche da solo (catalogo statico + contatti via telefono/WhatsApp).
 - **Netlify / Vercel / GitHub Pages**: carica la cartella `negozio`, imposta la
   directory di build come root. Le API non saranno disponibili, ma il catalogo sì.
 - Per collegare il backend pubblicato altrove, imposta in `js/config.js`:

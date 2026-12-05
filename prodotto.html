@@ -75,18 +75,15 @@
             ${price
               ? `<div class="product-detail__price">${price}</div>`
               : `<div class="product-detail__price surichiesta">Prezzo su richiesta</div>`}
-            <p class="product-detail__desc">Articolo usato e ricondizionato, verificato in officina. La foto mostrata è quella reale dell'articolo in vendita. Per disponibilità, misure e spedizione contattaci o richiedi un preventivo.</p>
+            <p class="product-detail__desc">Articolo usato e ricondizionato, verificato in officina. La foto mostrata è quella reale dell'articolo in vendita. Per disponibilità, misure e spedizione chiamaci oppure scrivici su WhatsApp.</p>
             <div class="product-detail__actions">
-              ${price
-                ? `<button class="btn btn--accento" onclick="addToCart('${p.id}')">🛒 Aggiungi al carrello</button>`
-                : `<button class="btn btn--accento" onclick="requestQuote('${p.id}')">📐 Richiedi preventivo</button>`}
               ${CFG.whatsappLink
-                ? `<a class="btn btn--ghost btn--dark" href="${esc(CFG.whatsappLink)}?text=${encodeURIComponent("Salve, sono interessato a: " + p.title)}" target="_blank" rel="noopener">💬 Chiedi su WhatsApp</a>`
+                ? `<a class="btn btn--wa" href="${esc(productWaLink(p))}" target="_blank" rel="noopener">💬 Chiedi su WhatsApp</a>`
                 : ""}
-              ${CFG.phone ? `<a class="btn btn--ghost btn--dark" href="tel:${esc(CFG.phoneLink)}">📞 ${esc(CFG.phone)}</a>` : ""}
+              ${CFG.phone ? `<a class="btn btn--accento" href="tel:${esc(CFG.phoneLink)}">📞 Chiama ${esc(CFG.phone)}</a>` : ""}
             </div>
             <div class="product-detail__help">
-              <b>Hai domande?</b> ${CFG.whatsappLink ? `Scrivici su <a href="${esc(CFG.whatsappLink)}?text=${encodeURIComponent("Salve, sono interessato a: " + p.title)}" target="_blank" rel="noopener">WhatsApp</a> oppure ` : ""}compila il form di preventivo.
+              <b>Hai domande su questo articolo?</b> Chiamaci al ${esc(CFG.phone || "numero del negozio")}${CFG.whatsappLink ? ` oppure <a href="${esc(productWaLink(p))}" target="_blank" rel="noopener">scrivici su WhatsApp</a>` : ""}: ti rispondiamo personalmente con disponibilità, misure e spedizione.
             </div>
           </div>
         </div>`;

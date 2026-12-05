@@ -547,6 +547,21 @@ input, textarea, select { font-family: inherit; font-size: 1rem; }
 }
 .admin-price-row__input input:focus { border-color: var(--accento); }
 
+
+/* ---------- Contatti rapidi: WhatsApp / telefono ---------- */
+.header__wa {
+  display: flex; align-items: center; gap: .45rem;
+  background: #25d366; color: #fff;
+  padding: .5rem .9rem; border-radius: 10px;
+  font-weight: 700; font-size: .9rem;
+  transition: .2s;
+}
+.header__wa:hover { background: #1eb955; color: #fff; }
+.btn--wa { flex: 1; justify-content: center; background: #25d366; color: #fff; border: 1px solid #25d366; }
+.btn--wa:hover { background: #1eb955; border-color: #1eb955; color: #fff; }
+.product-detail__actions { flex-wrap: wrap; }
+@media (max-width: 820px) { .header__wa__label { display: none; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .cats-grid { grid-template-columns: repeat(2, 1fr); }

@@ -41,49 +41,9 @@ function renderHeader(active) {
       </nav>
       <div class="header__actions">
         ${CFG.phone ? `<a class="header__phone" href="tel:${esc(CFG.phoneLink)}">📞 <span>${esc(CFG.phone)}</span></a>` : ""}
-        <a class="cart-btn" href="carrello.html">
-          <span>🛒</span> <span class="cart-btn__label">Carrello</span>
-          <span class="cart-btn__count" id="cart-count">0</span>
-        </a>
+        ${CFG.whatsappLink ? `<a class="header__wa" href="${esc(whatsappTextLink("Salve, ti scrivo dal sito " + SHOP_NAME))}" target="_blank" rel="noopener"><span>💬</span> <span class="header__wa__label">WhatsApp</span></a>` : ""}
       </div>
     </div>`;
-  updateCartBadge();
-}
-
-/* ---------- Carrello (localStorage) ---------- */
-function getCart() {
-  try { return JSON.parse(localStorage.getItem("cart") || "[]"); }
-  catch { return []; }
-}
-function saveCart(cart) {
-  localStorage.setItem("cart", JSON.stringify(cart));
-  updateCartBadge();
-}
-function cartCount() {
-  return getCart().reduce((s, i) => s + (i.qty || 1), 0);
-}
-function updateCartBadge() {
-  const b = document.getElementById("cart-count");
-  if (b) b.textContent = cartCount();
-}
-function addToCart(id, qty = 1) {
-  const cart = getCart();
-  const found = cart.find((i) => i.id === id);
-  if (found) found.qty += qty;
-  else cart.push({ id, qty });
-  saveCart(cart);
-  toast("Aggiunto al carrello ✓");
-}
-function setQty(id, qty) {
-  const cart = getCart();
-  const item = cart.find((i) => i.id === id);
-  if (item) {
-    item.qty = Math.max(1, qty);
-    saveCart(cart);
-  }
-}
-function removeFromCart(id) {
-  saveCart(getCart().filter((i) => i.id !== id));
 }
 
 /* ---------- Helper ---------- */
@@ -105,15 +65,43 @@ function imgTag(src, alt) {
   return `<img src="${src}" alt="${esc(alt)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">`;
 }
 
+/* ---------- Link contatti (WhatsApp / telefono) ---------- */
+/* Link WhatsApp con messaggio già scritto */
+function whatsappTextLink(text) {
+  const num = (window.SHOP_CONFIG || {}).whatsapp;
+  if (!num) return "";
+  return "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
+}
+
+/* Link WhatsApp per chiedere informazioni su un singolo articolo */
+function productWaLink(p) {
+  const righe = [
+    "Salve, vorrei informazioni su questo articolo:",
+    "• " + (p.title || p.id),
+    p.ref ? "Rif. " + p.ref : "",
+    p.price != null ? "Prezzo indicato: " + fmtPrice(p.price).replace("&nbsp;", " ") : "Prezzo: su richiesta",
+    location.protocol !== "file:" ? location.origin + "/prodotto.html?id=" + p.id : "",
+  ].filter(Boolean);
+  return whatsappTextLink(righe.join("\n"));
+}
+
+/* Link telefonico (tel:) */
+function phoneLink() {
+  const c = window.SHOP_CONFIG || {};
+  return c.phone ? "tel:" + c.phoneLink : "";
+}
+
 /* ---------- Card prodotto ---------- */
 function productCard(p) {
   const price = fmtPrice(p.price);
   const priceHtml = price
     ? `<div class="product-card__price">${price}</div>`
     : `<div class="product-card__price surichiesta">Prezzo su richiesta</div>`;
-  const btn = price
-    ? `<button class="btn btn--small btn--cart" onclick="addToCart('${p.id}')">Aggiungi</button>`
-    : `<button class="btn btn--small btn--richiesta" onclick="requestQuote('${p.id}')">Preventivo</button>`;
+  const waLink = productWaLink(p);
+  const tel = phoneLink();
+  const btn = `
+    ${waLink ? `<a class="btn btn--small btn--wa" href="${esc(waLink)}" target="_blank" rel="noopener" title="Chiedi informazioni su WhatsApp">💬 WhatsApp</a>` : ""}
+    ${tel ? `<a class="btn btn--small btn--richiesta" href="${esc(tel)}" title="Chiama per informazioni">📞 Chiama</a>` : ""}`;
   return `
     <article class="product-card">
       <a class="product-card__img" href="prodotto.html?id=${p.id}">
@@ -124,10 +112,7 @@ function productCard(p) {
         <div class="product-card__cat">${esc(p.category)}</div>
         <h3><a href="prodotto.html?id=${p.id}">${esc(p.title)}</a></h3>
         ${priceHtml}
-        <div class="product-card__foot">
-          ${btn}
-          <a class="btn btn--small btn--ghost btn--detail" href="prodotto.html?id=${p.id}" title="Scheda prodotto">Scheda →</a>
-        </div>
+        <div class="product-card__foot">${btn}</div>
       </div>
     </article>`;
 }
@@ -297,71 +282,6 @@ async function sendContact(c) {
       noBackend: !!e.noBackend,
       waLink: whatsappSummaryLink("Messaggio dal sito", ["Nome: " + (c.nome || "-"), "Email: " + (c.email || "-"), c.telefono ? "Telefono: " + c.telefono : "", c.messaggio || c.note || ""].filter(Boolean)),
     };
-  }
-}
-
-/* ---------- Modale richiesta preventivo ---------- */
-function requestQuote(id) {
-  const p = productById(id);
-  if (!p) return;
-  let m = document.getElementById("modal");
-  if (!m) {
-    m = document.createElement("div");
-    m.id = "modal";
-    document.body.appendChild(m);
-  }
-  m.style.cssText = "position:fixed;inset:0;background:rgba(10,16,25,.7);z-index:999;display:flex;align-items:center;justify-content:center;padding:1.2rem;";
-  m.innerHTML = `
-    <div class="modal-card">
-      <button class="modal-close" onclick="closeModal()">✕</button>
-      <h3>Richiedi preventivo</h3>
-      <p class="modal-sub">${esc(p.title)}</p>
-      <form onsubmit="submitQuoteForm(event, '${p.id}')">
-        <div class="form-group"><label>Nome e cognome *</label><input required name="nome"></div>
-        <div class="form-group"><label>Telefono / WhatsApp *</label><input required name="telefono" inputmode="tel" placeholder="es. 329 963 6004"></div>
-        <div class="form-group"><label>Messaggio</label><textarea rows="3" name="note" placeholder="Misure, quantità, spedizione…"></textarea></div>
-        <button class="btn btn--accento btn--block" type="submit">Invia richiesta</button>
-        ${window.SHOP_CONFIG.whatsappLink ? `<a class="btn btn--ghost btn--block" style="margin-top:.6rem" href="${esc(window.SHOP_CONFIG.whatsappLink)}?text=${encodeURIComponent("Salve, sono interessato a: " + p.title)}" target="_blank" rel="noopener">💬 Oppure scrivi su WhatsApp</a>` : ""}
-      </form>
-    </div>`;
-  m.onclick = (e) => { if (e.target === m) closeModal(); };
-}
-function closeModal() {
-  const m = document.getElementById("modal");
-  if (m) m.remove();
-}
-async function submitQuoteForm(e, id) {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const p = productById(id);
-  const q = {
-    data: new Date().toISOString(),
-    articolo: { id, titolo: p?.title, prezzo: p?.price ?? null },
-    nome: f.get("nome"), telefono: f.get("telefono"), note: f.get("note"),
-  };
-
-  /* 1) apre subito WhatsApp con la richiesta già scritta (il cliente preme "Invia") */
-  const openedWa = openWhatsApp("Richiesta preventivo dal sito", [
-    `Articolo: ${p?.title || id}`,
-    `Codice: ${id}`,
-    p?.price != null ? `Prezzo indicato: ${p.price} €` : "Prezzo: su richiesta",
-    "",
-    `Nome: ${q.nome || "-"}`,
-    `Telefono: ${q.telefono || "-"}`,
-    q.note ? `Note: ${q.note}` : "",
-  ].filter(Boolean));
-  closeModal();
-
-  /* 2) in parallelo salva la richiesta nell'area riservata (admin) */
-  const r = await sendQuote(q);
-  if (openedWa) {
-    if (r.mode === "server") toast("✓ WhatsApp aperto: premi “Invia” nella chat. Richiesta registrata in area riservata.");
-    else if (r.mode === "local") toast("✓ WhatsApp aperto: premi “Invia”. (Server offline: richiesta salvata solo su questo dispositivo)");
-    else toast("✓ WhatsApp aperto: premi “Invia”. Salvataggio in area riservata fallito: " + (r.message || "errore"));
-  } else {
-    if (r.mode === "server") toast("Richiesta inviata ✓ Ti ricontatteremo");
-    else if (r.mode === "local") toast("⚠️ Server non raggiungibile: richiesta salvata solo su questo dispositivo.", r.waLink);
-    else toast("❗ Invio non riuscito: " + (r.message || "errore") + ". Riprova o scrivici su WhatsApp.", window.SHOP_CONFIG.whatsappLink);
   }
 }
 
