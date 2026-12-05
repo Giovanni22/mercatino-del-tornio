@@ -86,22 +86,7 @@ function htmlEsc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-function orderToHtml(o) {
-  const rows = (o.articoli || [])
-    .map((a) => `<tr><td>${htmlEsc(a.titolo || a.id)}</td><td>${a.qty}</td><td>${a.prezzo != null ? a.prezzo.toLocaleString("it-IT") + " €" : "su richiesta"}</td></tr>`)
-    .join("");
-  return `
-    <h2>Nuovo ordine ricevuto</h2>
-    <p><b>Data:</b> ${htmlEsc(o.data)}</p>
-    <p><b>Nome:</b> ${htmlEsc(o.cliente?.nome)}<br>
-    ${o.cliente?.email ? `<b>Email:</b> ${htmlEsc(o.cliente.email)}<br>` : ""}
-    <b>Telefono:</b> ${htmlEsc(o.cliente?.telefono)}</p>
-    <p><b>Note:</b> ${htmlEsc(o.cliente?.note || "—")}</p>
-    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse">
-      <tr><th>Articolo</th><th>Qtà</th><th>Prezzo</th></tr>${rows}
-    </table>`;
-}
-function quoteToHtml(q) {
+async function sendEmail(subject, html) {
   return `<h2>Richiesta preventivo</h2>
     <p><b>Articolo:</b> ${htmlEsc(q.articolo?.titolo || q.articolo?.id)}<br>
     <b>Nome:</b> ${htmlEsc(q.nome)}<br>${q.email ? `<b>Email:</b> ${htmlEsc(q.email)}<br>` : ""}<b>Telefono:</b> ${htmlEsc(q.telefono)}</p>
@@ -209,19 +194,6 @@ const server = http.createServer(async (req, res) => {
 
       if (method === "GET" && url === "/api/catalog") return json(res, 200, mergedCatalog());
 
-      if (method === "POST" && url === "/api/orders") {
-        const o = await readBody(req);
-        if (!o || !o.cliente || (!o.cliente.email && !o.cliente.telefono)) return json(res, 400, { ok: false, error: "Dati mancanti" });
-        o.data = o.data || new Date().toISOString();
-        o.numero = "ORD-" + Date.now();
-        appendJSON("orders.json", o);
-        let via = null;
-        try { via = await sendEmail("🛒 " + o.numero + " — Nuovo ordine", orderToHtml(o)); }
-        catch (e) { console.error("Email non inviata:", e.message); }
-        console.log("Nuovo ordine salvato:", o.numero, "via", via || "file");
-        return json(res, 200, { ok: true, id: o.numero });
-      }
-
       if (method === "POST" && url === "/api/quotes") {
         const q = await readBody(req);
         if (!q || (!q.email && !q.telefono)) return json(res, 400, { ok: false, error: "Telefono mancante" });
@@ -255,7 +227,6 @@ const server = http.createServer(async (req, res) => {
       /* --- rotte admin protette --- */
       if (!checkAuth(req)) return json(res, 401, { ok: false, error: "Non autorizzato" });
 
-      if (method === "GET" && url === "/api/admin/orders") return json(res, 200, readJSON("orders.json", []));
       if (method === "GET" && url === "/api/admin/quotes") return json(res, 200, readJSON("quotes.json", []));
       if (method === "GET" && url === "/api/admin/contacts") return json(res, 200, readJSON("contacts.json", []));
       if (method === "GET" && url === "/api/admin/prices") return json(res, 200, readJSON("prices.json", {}));
@@ -276,6 +247,12 @@ const server = http.createServer(async (req, res) => {
       }
 
       return json(res, 404, { ok: false, error: "API non trovata" });
+    }
+
+    /* ---------- Vecchie URL del carrello (non più esistente) ---------- */
+    if (/^\/carrello(\/|\.html)?$/.test(url)) {
+      res.writeHead(301, { Location: "/prodotti.html" });
+      return res.end();
     }
 
     /* ---------- File statici ---------- */

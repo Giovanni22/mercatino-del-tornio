@@ -212,40 +212,6 @@ function openWhatsApp(titolo, righe) {
   return true;
 }
 
-function orderLines(ordine) {
-  const art = (ordine.articoli || []).map(
-    (a) => `• ${a.titolo || a.id} × ${a.qty}${a.prezzo != null ? " — " + a.prezzo + " €" : " — su richiesta"}`
-  );
-  const c = ordine.cliente || {};
-  return [
-    ...art,
-    "",
-    "Nome: " + (c.nome || "-"),
-    "Email: " + (c.email || "-"),
-    c.telefono ? "Telefono: " + c.telefono : "",
-    (c.note || c.indirizzo) ? "Note: " + (c.note || c.indirizzo) : "",
-  ].filter(Boolean);
-}
-
-async function placeOrder(ordine) {
-  try {
-    const r = await postJSON("/api/orders", ordine);
-    return { ok: true, mode: "server", id: r.id };
-  } catch (e) {
-    if (e.status) return { ok: false, mode: "server-error", message: e.message };
-    // fallback: salva in locale (nessun backend raggiungibile)
-    const ordini = JSON.parse(localStorage.getItem("ordini") || "[]");
-    ordini.unshift(ordine);
-    localStorage.setItem("ordini", JSON.stringify(ordini));
-    return {
-      ok: true,
-      mode: "local",
-      noBackend: !!e.noBackend,
-      waLink: whatsappSummaryLink("Nuovo ordine dal sito", orderLines(ordine)),
-    };
-  }
-}
-
 async function sendQuote(q) {
   try {
     const r = await postJSON("/api/quotes", q);

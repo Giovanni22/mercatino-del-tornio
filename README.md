@@ -10,12 +10,13 @@ Sito e-commerce per la vendita di utensileria industriale usata e ricondizionata
 | `index.html` | Home: hero, categorie, prodotti in evidenza, contatti (telefono e WhatsApp) |
 | `prodotti.html` | Catalogo con filtri, ricerca e ordinamento |
 | `prodotto.html?id=pXX` | Scheda prodotto con articoli correlati |
-| `admin.html` | Area riservata: ordini, preventivi, messaggi, gestione prezzi |
+| `admin.html` | Area riservata: richieste di informazioni e gestione prezzi |
 
-> **Nessun carrello.** Ogni articolo si può solo consultare: per informazioni
-> (disponibilità, misure, prezzo, spedizione) si contatta il negozio per telefono
-> o WhatsApp, direttamente dalla card/scheda del prodotto.
-> `carrello.html` reindirizza a `prodotti.html` per i vecchi link.
+> **Nessun carrello e nessun ordine online.** Il sito è un catalogo: ogni articolo
+> si può solo consultare. Per informazioni (disponibilità, misure, prezzo,
+> spedizione) si contatta il negozio per telefono o WhatsApp, direttamente dalla
+> card/scheda del prodotto. Le vecchie URL `/carrello.html` vengono reindirizzate
+> a `prodotti.html`.
 
 ## Come avviare in locale
 
@@ -67,7 +68,7 @@ Il sito funziona anche da solo (catalogo statico + contatti via telefono/WhatsAp
 
 - Catalogo base: `js/products.js` (generato automaticamente da Google Drive).
 - Prezzi personalizzati: salvati in `data/prices.json` dall'admin (non toccano il file base).
-- Ordini/preventivi/messaggi: `data/orders.json`, `data/quotes.json`, `data/contacts.json`.
+- Richieste/messaggi (storico): `data/quotes.json`, `data/contacts.json`.
 
 ## Modifica prezzi
 
