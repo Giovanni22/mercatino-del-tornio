@@ -478,6 +478,48 @@ input, textarea, select { font-family: inherit; font-size: 1rem; }
 .admin-price-row__input input:focus { border-color: var(--accento); }
 
 
+
+/* ---------- Card prodotto: codice + pulsante WhatsApp sulla foto ---------- */
+.product-card__media { position: relative; }
+.product-card__code {
+  position: absolute;
+  top: .7rem; right: .7rem;
+  background: rgba(10, 16, 25, .85);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .6px;
+  padding: .28rem .55rem;
+  border-radius: 8px;
+  backdrop-filter: blur(2px);
+}
+.product-card__wa {
+  position: absolute;
+  right: .6rem; bottom: .6rem;
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  background: #25d366;
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  transition: transform .18s ease, background .18s ease;
+}
+.product-card__wa svg { width: 24px; height: 24px; }
+.product-card__wa:hover { background: #1eb955; color: #fff; transform: scale(1.08); }
+.product-card__wa:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.btn--wa svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.product-detail__code {
+  display: inline-block;
+  background: var(--sfondo);
+  border: 1px dashed var(--bordo);
+  border-radius: 9px;
+  padding: .35rem .7rem;
+  font-size: .9rem;
+  color: var(--grigio);
+  margin: .2rem 0 .5rem;
+}
+.product-detail__code b { color: var(--accento); letter-spacing: .5px; }
+
 /* ---------- Contatti rapidi: WhatsApp / telefono ---------- */
 .header__wa {
   display: flex; align-items: center; gap: .45rem;

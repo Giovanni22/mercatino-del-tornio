@@ -69,8 +69,9 @@
             ${imgTag(p.imgLarge || p.img, p.title)}
           </div>
           <div class="product-detail__info">
-            <div class="product-detail__cat">${esc(p.category)}${p.subcategory ? " · " + esc(p.subcategory) : ""}</div>
+            <div class="product-detail__cat">${esc(p.category)}${p.subcategory ? " · " + esc(groupLabel(p.subcategory)) : ""}</div>
             <h1>${esc(p.title)}</h1>
+            <div class="product-detail__code">Codice prodotto: <b>${esc(p.code || p.id)}</b></div>
             <div class="product-detail__ref">Riferimento foto: <b>${esc(p.ref)}</b></div>
             ${price
               ? `<div class="product-detail__price">${price}</div>`
@@ -78,12 +79,12 @@
             <p class="product-detail__desc">Articolo usato e ricondizionato, verificato in officina. La foto mostrata è quella reale dell'articolo in vendita. Per disponibilità, misure e spedizione chiamaci oppure scrivici su WhatsApp.</p>
             <div class="product-detail__actions">
               ${CFG.whatsappLink
-                ? `<a class="btn btn--wa" href="${esc(productWaLink(p))}" target="_blank" rel="noopener">💬 Chiedi su WhatsApp</a>`
+                ? `<a class="btn btn--wa" href="${esc(productWaLink(p))}" target="_blank" rel="noopener">${WA_ICON} Chiedi informazioni su WhatsApp</a>`
                 : ""}
               ${CFG.phone ? `<a class="btn btn--accento" href="tel:${esc(CFG.phoneLink)}">📞 Chiama ${esc(CFG.phone)}</a>` : ""}
             </div>
             <div class="product-detail__help">
-              <b>Hai domande su questo articolo?</b> Chiamaci al ${esc(CFG.phone || "numero del negozio")}${CFG.whatsappLink ? ` oppure <a href="${esc(productWaLink(p))}" target="_blank" rel="noopener">scrivici su WhatsApp</a>` : ""}: ti rispondiamo personalmente con disponibilità, misure e spedizione.
+              <b>Hai domande su questo articolo?</b> Scrivi su WhatsApp indicando il codice <b>${esc(p.code || p.id)}</b>${CFG.phone ? ` oppure chiama il ${esc(CFG.phone)}` : ""}: ti rispondiamo con disponibilità, misure e spedizione.
             </div>
           </div>
         </div>`;

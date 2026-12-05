@@ -9,7 +9,7 @@ Sito e-commerce per la vendita di utensileria industriale usata e ricondizionata
 |---|---|
 | `index.html` | Home: hero, categorie, prodotti in evidenza, contatti (telefono e WhatsApp) |
 | `prodotti.html` | Catalogo con filtri, ricerca e ordinamento |
-| `prodotto.html?id=pXX` | Scheda prodotto con articoli correlati |
+| `prodotto.html?id=pXX` | Scheda prodotto con codice articolo e articoli correlati |
 | `admin.html` | Area riservata: richieste di informazioni e gestione prezzi |
 
 > **Nessun carrello e nessun ordine online.** Il sito è un catalogo: ogni articolo
@@ -67,6 +67,15 @@ Il sito funziona anche da solo (catalogo statico + contatti via telefono/WhatsAp
 ## Dati
 
 - Catalogo base: `js/products.js` (generato automaticamente da Google Drive).
+- **Codici prodotto**: ogni articolo ha un codice `MT-0001`, `MT-0002`, … mostrato
+  sulla card (in alto a destra), sulla scheda e dentro il messaggio WhatsApp.
+- Rigenerare il catalogo da Drive:
+  ```bash
+  node "$HOME/.pi/build-catalog.mjs" <ID_CARTELLA_DRIVE>
+  ```
+  (categoria = cartella di 1° livello, sottocategoria = sottocartelle unite con " – ",
+  prezzo estratto dal nome della sottocartella; cartelle "non disponibili" e file
+  cestinati vengono esclusi)
 - Prezzi personalizzati: salvati in `data/prices.json` dall'admin (non toccano il file base).
 - Richieste/messaggi (storico): `data/quotes.json`, `data/contacts.json`.
 

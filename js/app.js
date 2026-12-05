@@ -73,16 +73,30 @@ function whatsappTextLink(text) {
   return "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
 }
 
-/* Link WhatsApp per chiedere informazioni su un singolo articolo */
+/* Link WhatsApp per chiedere informazioni su un singolo articolo.
+   Il messaggio contiene il CODICE del prodotto (es. MT-0123) cosí il negozio
+   sa subito quale articolo interessa al cliente. */
 function productWaLink(p) {
   const righe = [
-    "Salve, vorrei informazioni su questo articolo:",
-    "• " + (p.title || p.id),
-    p.ref ? "Rif. " + p.ref : "",
-    p.price != null ? "Prezzo indicato: " + fmtPrice(p.price).replace("&nbsp;", " ") : "Prezzo: su richiesta",
+    "Chiedo maggiori informazioni sul prodotto selezionato.",
+    "Codice: " + (p.code || p.id),
+    "Articolo: " + (p.title || p.id),
+    p.subcategory ? "Gruppo: " + groupLabel(p.subcategory) : "",
+    p.price != null ? "Prezzo indicato: " + fmtPrice(p.price) : "Prezzo: su richiesta",
     location.protocol !== "file:" ? location.origin + "/prodotto.html?id=" + p.id : "",
   ].filter(Boolean);
   return whatsappTextLink(righe.join("\n"));
+}
+
+/* Nome del gruppo/sottocategoria senza il prezzo (es. "200 bera 220€" -> "200 bera") */
+function groupLabel(s) {
+  return String(s || "")
+    .replace(/€\s*\d+(?:[.,]\d{1,2})?/g, "")
+    .replace(/\d+(?:[.,]\d{1,2})?\s*€/g, "")
+    .replace(/\b\d+\s*euro\b/gi, "")
+    .replace(/\b\d{1,5}\s*e\s*$/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 /* Link telefonico (tel:) */
@@ -92,6 +106,9 @@ function phoneLink() {
 }
 
 /* ---------- Card prodotto ---------- */
+const WA_ICON =
+  '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.12.55 4.19 1.6 6.02L4 29l8.12-1.56a12 12 0 0 0 3.92.65h.01C22.68 28.09 28 22.69 28 16.04 28 8.4 22.68 3 16.04 3zm0 22.13h-.01a10 10 0 0 1-4.1-.88l-.29-.13-4.82.93.96-4.7-.19-.3a9.94 9.94 0 0 1-1.52-5.31c0-5.52 4.5-10.01 10.02-10.01 2.67 0 5.18 1.04 7.07 2.93a9.93 9.93 0 0 1 2.93 7.08c0 5.53-4.5 10.01-10.05 10.01zm5.5-7.5c-.3-.15-1.78-.88-2.06-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.96 1.18-.18.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.49-.9-.8-1.5-1.79-1.68-2.09-.18-.3-.02-.46.13-.61.13-.13.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.06 1.03-1.06 2.51s1.08 2.91 1.23 3.11c.15.2 2.13 3.25 5.16 4.56.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.31.18-1.43-.08-.13-.28-.2-.58-.35z"/></svg>';
+
 function productCard(p) {
   const price = fmtPrice(p.price);
   const priceHtml = price
@@ -99,15 +116,20 @@ function productCard(p) {
     : `<div class="product-card__price surichiesta">Prezzo su richiesta</div>`;
   const waLink = productWaLink(p);
   const tel = phoneLink();
+  const code = p.code || p.id;
   const btn = `
-    ${waLink ? `<a class="btn btn--small btn--wa" href="${esc(waLink)}" target="_blank" rel="noopener" title="Chiedi informazioni su WhatsApp">💬 WhatsApp</a>` : ""}
+    ${waLink ? `<a class="btn btn--small btn--wa" href="${esc(waLink)}" target="_blank" rel="noopener" title="Chiedi informazioni su WhatsApp">${WA_ICON} WhatsApp</a>` : ""}
     ${tel ? `<a class="btn btn--small btn--richiesta" href="${esc(tel)}" title="Chiama per informazioni">📞 Chiama</a>` : ""}`;
   return `
     <article class="product-card">
-      <a class="product-card__img" href="prodotto.html?id=${p.id}">
-        <span class="product-card__tag">${esc(p.subcategory || p.category)}</span>
-        ${imgTag(p.img, p.title)}
-      </a>
+      <div class="product-card__media">
+        <a class="product-card__img" href="prodotto.html?id=${p.id}">
+          <span class="product-card__tag">${esc(groupLabel(p.subcategory) || p.category)}</span>
+          ${imgTag(p.img, p.title)}
+        </a>
+        <span class="product-card__code" title="Codice prodotto">${esc(code)}</span>
+        ${waLink ? `<a class="product-card__wa" href="${esc(waLink)}" target="_blank" rel="noopener" title="Chiedi informazioni su WhatsApp" aria-label="Chiedi maggiori informazioni su questo prodotto">${WA_ICON}</a>` : ""}
+      </div>
       <div class="product-card__body">
         <div class="product-card__cat">${esc(p.category)}</div>
         <h3><a href="prodotto.html?id=${p.id}">${esc(p.title)}</a></h3>

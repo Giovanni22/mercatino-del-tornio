@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mercatino del Tornio — Utensileria industriale</title>
-  <meta name="description" content="Vendita di utensileria industriale e attrezzature per macchine utensili: strumenti di misura, mandrini, morse, punte, frese e divisori. Usato garantito.">
+  <meta name="description" content="Vendita di utensileria industriale e attrezzature per macchine utensili: strumenti di misura, mandrini, morse, frese, punte, divisori, piani magnetici e molto altro. Usato garantito.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
       <div>
         <span class="occhiello" style="color:#ffb37a">Utensileria industriale</span>
         <h1>Strumenti di misura, <em>mandrini e utensili</em> per la tua officina</h1>
-        <p>Catalogo completo di attrezzature per macchine utensili: strumenti di misura, morse, mandrini, punte, frese e divisori. Prodotti usati e ricondizionati, pronti per la consegna.</p>
+        <p>Catalogo completo di attrezzature per macchine utensili: strumenti di misura, morse, mandrini, punte, frese, divisori, piani magnetici e tanto altro. Prodotti usati e ricondizionati, pronti per la consegna.</p>
         <div class="hero__cta">
           <a class="btn btn--accento" href="prodotti.html">Sfoglia il catalogo →</a>
           <a class="btn btn--ghost" href="#categorie">Vedi le categorie</a>
@@ -24,7 +24,7 @@
         <div class="hero__stats">
           <div><b id="stat-products">0</b><span>Prodotti</span></div>
           <div><b id="stat-cats">0</b><span>Categorie</span></div>
-          <div><b>Usato garantito</b><span>Verificato in officina</span></div>
+          <div><b>Codice articolo</b><span>Per ogni prodotto</span></div>
         </div>
       </div>
       <div class="hero__card">
@@ -33,6 +33,7 @@
           <li>Attrezzatura tecnica verificata pezzo per pezzo</li>
           <li>Foto reali di ogni articolo</li>
           <li>Prezzi chiari, con informazioni e disponibilità in chat</li>
+          <li>Ogni articolo ha un codice: scrivicelo su WhatsApp</li>
           <li>Spedizione in tutta Italia</li>
         </ul>
       </div>
@@ -97,7 +98,7 @@
       <div class="footer__grid">
         <div>
           <h4>🛠️ Mercatino del Tornio</h4>
-          <p>Vendita di utensileria industriale e attrezzature per macchine utensili: strumenti di misura, mandrini, morse, punte, frese e divisori.</p>
+          <p>Vendita di utensileria industriale e attrezzature per macchine utensili: strumenti di misura, mandrini, morse, punte, frese, divisori e molto altro.</p>
         </div>
         <div>
           <h4>Catalogo</h4>
@@ -133,7 +134,30 @@
       document.getElementById("stat-products").textContent = PROD.length;
       document.getElementById("stat-cats").textContent = CATS.length;
 
-      const ICONS = { "STRUMENTI DI MISURA": "📏", "morse": "🗜️", "Punte inserti multitaglienti": "🔩", "mandrini tornio": "⚙️", "Frese a Placchette": "🛞", "Utensili tornio 2026": "🔪", "Torretta cartelle": "🧰", "divisori tavole piani": "🔄" };
+      const ICONS = {
+        "Alesatori": "🕳️",
+        "Coni mors iso": "🔺",
+        "Contropunte": "📌",
+        "Creatori": "🔧",
+        "Divisori": "🔄",
+        "Frese fresatura": "🛞",
+        "Lunette": "🧰",
+        "Mandrini tornio": "⚙️",
+        "Mandrino trapano": "🪛",
+        "Maschi filiere": "🔩",
+        "Mole": "💿",
+        "Morse": "🗜️",
+        "Piani magnetici": "🧱",
+        "Punte foratura": "🪡",
+        "Staffaggio": "🧷",
+        "STRUMENTI DI MISURA": "📏",
+        "Tav rotante croce": "🧭",
+        "Testa d'andrea": "🛠️",
+        "Torneria varia": "🔪",
+        "Torrette cartelle": "🧰",
+        "Utensili stozzatrice": "🪚",
+        "Utensili tornitura": "🔨"
+      };
 
       document.getElementById("cats-grid").innerHTML = CATS.map((c) => `
         <a class="cat-card" href="prodotti.html?cat=${encodeURIComponent(c.slug)}">
