@@ -71,11 +71,13 @@ Il sito funziona anche da solo (catalogo statico + contatti via telefono/WhatsAp
   sulla card (in alto a destra), sulla scheda e dentro il messaggio WhatsApp.
 - Rigenerare il catalogo da Drive:
   ```bash
-  node "$HOME/.pi/build-catalog.mjs" <ID_CARTELLA_DRIVE>
+  python3 tools/build_catalog.py <ID_CARTELLA_DRIVE>
   ```
-  (categoria = cartella di 1° livello, sottocategoria = sottocartelle unite con " – ",
-  prezzo estratto dal nome della sottocartella; cartelle "non disponibili" e file
-  cestinati vengono esclusi)
+  (categoria = cartella di 1° livello, sottocategoria = sottocartelle annidate unite
+  con " – ", prezzo estratto dal nome dell'ultima sottocartella; cartelle "non
+  disponibili" e file cestinati vengono esclusi. I prodotti già presenti vengono
+  riconosciuti dal file ID Drive e mantengono id e codice MT-xxxx; i nuovi ricevono
+  i codici progressivi successivi. Solo libreria standard Python, senza dipendenze)
 - Prezzi personalizzati: salvati in `data/prices.json` dall'admin (non toccano il file base).
 - Richieste/messaggi (storico): `data/quotes.json`, `data/contacts.json`.
 
