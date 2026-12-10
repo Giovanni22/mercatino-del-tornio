@@ -54,19 +54,6 @@
     </div>
   </section>
 
-  <!-- IN EVIDENZA -->
-  <section class="section" style="padding-top:0">
-    <div class="container">
-      <div class="section__head">
-        <div>
-          <span class="occhiello">Selezione</span>
-          <h2>In evidenza</h2>
-        </div>
-      </div>
-      <div class="products-grid" id="featured-grid"></div>
-    </div>
-  </section>
-
   <!-- CONTATTI -->
   <section class="section" id="contatti" style="padding-top:0">
     <div class="container">
@@ -145,17 +132,17 @@
         "Mandrini tornio": "⚙️",
         "Mandrino trapano": "🪛",
         "Maschi filiere": "🔩",
-        "Mole": "💿",
+        "Mole": "🔘",
         "Morse": "🗜️",
-        "Piani magnetici": "🧱",
+        "Piani magnetici": "🧲",
         "Punte foratura": "🪡",
         "Staffaggio": "🧷",
         "STRUMENTI DI MISURA": "📏",
         "Tav rotante croce": "🧭",
         "Testa d'andrea": "🛠️",
         "Torneria varia": "🔪",
-        "Torrette cartelle": "🧰",
-        "Utensili stozzatrice": "🪚",
+        "Torrette cartelle": "🎡",
+        "Utensili stozzatrice": "🪓",
         "Utensili tornitura": "🔨"
       };
 
@@ -170,11 +157,6 @@
       document.getElementById("footer-cats").innerHTML = CATS.map((c) =>
         `<li><a href="prodotti.html?cat=${encodeURIComponent(c.slug)}">${esc(c.name)}</a></li>`).join("");
 
-      // In evidenza: 6 prodotti sparsi tra le categorie
-      const step = Math.floor(PROD.length / 6) || 1;
-      const featured = [];
-      for (let i = 0; i < PROD.length && featured.length < 6; i += step) featured.push(PROD[i]);
-      document.getElementById("featured-grid").innerHTML = featured.map(productCard).join("");
     });
 
     function renderContacts() {

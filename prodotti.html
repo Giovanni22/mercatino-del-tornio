@@ -26,7 +26,13 @@
           <h3>Filtri</h3>
           <div class="filter-group">
             <span class="filter-group__label">Categoria</span>
-            <div id="cat-filters"></div>
+            <div class="cat-dropdown" id="cat-dropdown">
+              <button type="button" class="cat-dropdown__btn" id="cat-dropdown-btn" onclick="toggleCatMenu(event)">
+                <span id="cat-current">Seleziona una categoria</span>
+                <span class="cat-dropdown__chev" id="cat-chev">▾</span>
+              </button>
+              <div class="cat-dropdown__panel" id="cat-menu" hidden></div>
+            </div>
           </div>
           <div class="filter-group" id="subcat-group" style="display:none">
             <span class="filter-group__label">Sottocategoria</span>
@@ -88,16 +94,36 @@
 
       function catBySlug(s) { return CATS.find((c) => c.slug === s); }
 
-      function renderCatFilters() {
+      function renderCatMenu() {
         const active = state.cat;
-        document.getElementById("cat-filters").innerHTML = [
-          `<div class="filter-item ${!active ? "active" : ""}" onclick="selectCat(null)"><span>Tutte</span><span class="n">${PROD.length}</span></div>`,
-          ...CATS.map((c) => `
-            <div class="filter-item ${active === c.name ? "active" : ""}" onclick="selectCat('${esc(c.name)}')">
-              <span>${esc(c.name)}</span><span class="n">${c.count}</span>
-            </div>`)
-        ].join("");
+        document.getElementById("cat-current").textContent = active || "Seleziona una categoria";
+        document.getElementById("cat-menu").innerHTML = CATS.map((c, i) => `
+          <div class="filter-item ${active === c.name ? "active" : ""}" onclick="pickCat(${i})">
+            <span>${esc(c.name)}</span><span class="n">${c.count}</span>
+          </div>`).join("");
       }
+
+      function openCatMenu(open) {
+        document.getElementById("cat-menu").hidden = !open;
+        document.getElementById("cat-chev").textContent = open ? "▴" : "▾";
+      }
+      function toggleCatMenu(ev) {
+        ev.stopPropagation();
+        openCatMenu(document.getElementById("cat-menu").hidden);
+      }
+      function pickCat(i) {
+        openCatMenu(false);
+        selectCat(CATS[i].name);
+      }
+      document.addEventListener("click", function (ev) {
+        if (!document.getElementById("cat-menu").hidden &&
+            !document.getElementById("cat-dropdown").contains(ev.target)) {
+          openCatMenu(false);
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") openCatMenu(false);
+      });
 
       function renderSubcatFilters() {
         const cat = CATS.find((c) => c.name === state.cat);
@@ -110,8 +136,8 @@
         group.style.display = "block";
         document.getElementById("subcat-filters").innerHTML = [
           `<div class="filter-item ${!state.sub ? "active" : ""}" onclick="selectSub(null)"><span>Tutte</span><span class="n">${cat.count}</span></div>`,
-          ...cat.subcategories.map((s) => `
-            <div class="filter-item ${state.sub === s.name ? "active" : ""}" onclick="selectSub('${esc(s.name)}')">
+          ...cat.subcategories.map((s, i) => `
+            <div class="filter-item ${state.sub === s.name ? "active" : ""}" onclick="selectSubIdx(${i})">
               <span>${esc(s.name)}</span><span class="n">${s.count}</span>
             </div>`)
         ].join("");
@@ -120,7 +146,7 @@
       function selectCat(name) {
         state.cat = name;
         state.sub = null;
-        renderCatFilters();
+        renderCatMenu();
         renderSubcatFilters();
         applyFilters();
       }
@@ -129,17 +155,31 @@
         renderSubcatFilters();
         applyFilters();
       }
+      function selectSubIdx(i) {
+        const cat = CATS.find((c) => c.name === state.cat);
+        if (cat && cat.subcategories[i]) selectSub(cat.subcategories[i].name);
+      }
       function resetFilters() {
         state = { cat: null, sub: null, q: "" };
         document.getElementById("search").value = "";
-        renderCatFilters();
+        renderCatMenu();
         renderSubcatFilters();
         applyFilters();
+        openCatMenu(true);
       }
 
       function applyFilters() {
         state.q = document.getElementById("search").value.toLowerCase().trim();
         const sort = document.getElementById("sort").value;
+
+        // senza categoria scelta e senza ricerca: invito a scegliere dal menu
+        if (!state.cat && !state.q) {
+          document.getElementById("result-count").innerHTML =
+            `<b>${CATS.length}</b> categorie nel catalogo`;
+          document.getElementById("products-grid").innerHTML =
+            `<div class="empty"><b>Seleziona una categoria</b>Apri il menu «Categoria» per sfogliare gli articoli.</div>`;
+          return;
+        }
 
         let list = PROD.filter((p) => {
           if (state.cat && p.category !== state.cat) return false;
@@ -162,13 +202,19 @@
           `<div class="empty"><b>Nessun articolo trovato</b>Prova a cambiare filtro o parola chiave.</div>`;
       }
 
-      renderCatFilters();
+      renderCatMenu();
       renderSubcatFilters();
       applyFilters();
+      // se arrivi senza categoria, il menu parte già aperto
+      if (!state.cat) openCatMenu(true);
 
       // espone le funzioni usate dagli handler inline
       window.selectCat = selectCat;
       window.selectSub = selectSub;
+      window.selectSubIdx = selectSubIdx;
+      window.pickCat = pickCat;
+      window.toggleCatMenu = toggleCatMenu;
+      window.openCatMenu = openCatMenu;
       window.resetFilters = resetFilters;
       window.applyFilters = applyFilters;
     });

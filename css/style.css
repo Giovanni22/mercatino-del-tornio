@@ -233,6 +233,44 @@ input, textarea, select { font-family: inherit; font-size: 1rem; }
 .filter-item.active { background: #fff0e4; color: var(--accento); }
 .filter-item .n { color: var(--muto); font-size: .78rem; font-weight: 600; }
 
+/* Menu a tendina categorie: pannello compatto con scroll proprio */
+.cat-dropdown { position: relative; }
+.cat-dropdown__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  width: 100%;
+  padding: .6rem .75rem;
+  background: var(--bianco);
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--testo);
+  text-align: left;
+  cursor: pointer;
+}
+.cat-dropdown__btn:hover { border-color: var(--accento); }
+.cat-dropdown__chev { color: var(--muto); font-size: .8rem; }
+.cat-dropdown__panel {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  top: calc(100% + .35rem);
+  background: var(--bianco);
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, .16);
+  padding: .35rem;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
 .search-box {
   display: flex;
   align-items: center;
